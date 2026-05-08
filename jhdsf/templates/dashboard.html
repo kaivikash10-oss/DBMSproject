@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberTrack — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:       #050a0f;
+    --surface:  #0b1520;
+    --surface2: #0f1e2e;
+    --border:   #1a2e42;
+    --accent:   #00c8ff;
+    --accent2:  #ff3c6e;
+    --text:     #c8dbe8;
+    --muted:    #4a6680;
+    --success:  #00e599;
+    --warning:  #ffc847;
+    --danger:   #ff3c6e;
+    --mono:     'Space Mono', monospace;
+    --sans:     'Syne', sans-serif;
+  }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; display: flex; }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 240px; min-height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    padding: 24px 16px;
+    position: fixed; left: 0; top: 0;
+    z-index: 100;
+  }
+  .sidebar-logo {
+    display: flex; align-items: center; gap: 10px;
+    padding: 0 8px; margin-bottom: 32px;
+  }
+  .sidebar-logo .icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), #0070ff);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 0 20px rgba(0,200,255,0.25);
+  }
+  .sidebar-logo .icon svg { width: 18px; height: 18px; fill: #050a0f; }
+  .sidebar-logo h2 { font-size: 1.1rem; font-weight: 800; color: #fff; }
+  .sidebar-logo h2 span { color: var(--accent); }
+
+  .nav-section { margin-bottom: 8px; }
+  .nav-label {
+    font-family: var(--mono); font-size: 0.6rem;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--muted); padding: 0 10px; margin-bottom: 6px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px; border-radius: 8px;
+    color: var(--text); text-decoration: none;
+    font-size: 0.875rem; font-weight: 600;
+    transition: background 0.15s, color 0.15s;
+    margin-bottom: 2px;
+  }
+  .nav-item:hover { background: rgba(0,200,255,0.08); color: var(--accent); }
+  .nav-item.active { background: rgba(0,200,255,0.12); color: var(--accent); }
+  .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+  .sidebar-bottom { margin-top: auto; }
+  .user-card {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px;
+    margin-bottom: 12px;
+  }
+  .user-card-name { font-size: 0.85rem; font-weight: 600; color: #fff; }
+  .user-card-role {
+    font-family: var(--mono); font-size: 0.65rem;
+    letter-spacing: 0.05em; color: var(--muted);
+    margin-top: 2px;
+  }
+  .role-dot {
+    display: inline-block; width: 7px; height: 7px;
+    border-radius: 50%; margin-right: 5px;
+  }
+  .dot-admin   { background: var(--warning); }
+  .dot-staff   { background: var(--accent); }
+  .dot-analyst { background: var(--success); }
+  .dot-guest   { background: var(--muted); }
+
+  .btn-logout {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; padding: 9px;
+    background: transparent; border: 1px solid var(--border);
+    border-radius: 8px; color: var(--muted);
+    font-family: var(--sans); font-size: 0.8rem; font-weight: 600;
+    cursor: pointer; text-decoration: none;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-logout:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  /* ── MAIN ── */
+  .main { margin-left: 240px; flex: 1; padding: 32px 36px; }
+
+  .page-header {
+    display: flex; align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    animation: fadeDown 0.4s ease both;
+  }
+  @keyframes fadeDown {
+    from { opacity:0; transform: translateY(-12px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+  .page-title { font-size: 1.7rem; font-weight: 800; color: #fff; }
+  .page-subtitle { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+  .timestamp {
+    font-family: var(--mono); font-size: 0.7rem;
+    color: var(--muted); text-align: right;
+  }
+
+  /* ── STATS GRID ── */
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 16px; margin-bottom: 32px;
+  }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px;
+    animation: fadeUp 0.5s ease both;
+  }
+  .stat-card:nth-child(1) { animation-delay: 0.05s; }
+  .stat-card:nth-child(2) { animation-delay: 0.10s; }
+  .stat-card:nth-child(3) { animation-delay: 0.15s; }
+  .stat-card:nth-child(4) { animation-delay: 0.20s; }
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(16px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+  .stat-label {
+    font-family: var(--mono); font-size: 0.65rem;
+    letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .stat-value { font-size: 2.2rem; font-weight: 800; color: #fff; line-height: 1; }
+  .stat-accent-total    { border-top: 2px solid var(--accent); }
+  .stat-accent-open     { border-top: 2px solid var(--warning); }
+  .stat-accent-critical { border-top: 2px solid var(--danger); }
+  .stat-accent-resolved { border-top: 2px solid var(--success); }
+  .stat-value.total    { color: var(--accent); }
+  .stat-value.open     { color: var(--warning); }
+  .stat-value.critical { color: var(--danger); }
+  .stat-value.resolved { color: var(--success); }
+
+  /* ── TABLE SECTION ── */
+  .section { animation: fadeUp 0.5s 0.25s ease both; }
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .section-title { font-size: 1rem; font-weight: 700; color: #fff; }
+  .btn-add {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px;
+    background: linear-gradient(135deg, var(--accent), #0070ff);
+    border: none; border-radius: 8px;
+    color: #050a0f; font-family: var(--sans);
+    font-size: 0.8rem; font-weight: 700;
+    cursor: pointer; text-decoration: none;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+  .btn-add:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  .table-wrap {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead { background: var(--surface2); }
+  th {
+    padding: 12px 16px; text-align: left;
+    font-family: var(--mono); font-size: 0.65rem;
+    letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 13px 16px; font-size: 0.85rem;
+    border-bottom: 1px solid rgba(26,46,66,0.5);
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(0,200,255,0.03); }
+
+  .badge {
+    display: inline-block; padding: 3px 8px;
+    border-radius: 5px; font-family: var(--mono);
+    font-size: 0.65rem; font-weight: 700;
+    letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .sev-critical { background: rgba(255,60,110,0.15); color: var(--danger);  border: 1px solid rgba(255,60,110,0.3); }
+  .sev-high     { background: rgba(255,200,71,0.12); color: var(--warning); border: 1px solid rgba(255,200,71,0.25); }
+  .sev-medium   { background: rgba(0,200,255,0.1);   color: var(--accent);  border: 1px solid rgba(0,200,255,0.2); }
+  .sev-low      { background: rgba(0,229,153,0.1);   color: var(--success); border: 1px solid rgba(0,229,153,0.2); }
+  .st-open      { background: rgba(255,200,71,0.12); color: var(--warning); border: 1px solid rgba(255,200,71,0.25); }
+  .st-progress  { background: rgba(0,200,255,0.1);   color: var(--accent);  border: 1px solid rgba(0,200,255,0.2); }
+  .st-resolved  { background: rgba(0,229,153,0.1);   color: var(--success); border: 1px solid rgba(0,229,153,0.2); }
+  .st-closed    { background: rgba(74,102,128,0.2);  color: var(--muted);   border: 1px solid rgba(74,102,128,0.3); }
+
+  /* flash messages */
+  .flash {
+    padding: 11px 16px; border-radius: 8px;
+    font-family: var(--mono); font-size: 0.75rem;
+    margin-bottom: 20px; border-left: 3px solid;
+  }
+  .flash.success { background: rgba(0,229,153,0.08); border-color: var(--success); color: var(--success); }
+  .flash.danger  { background: rgba(255,60,110,0.08); border-color: var(--danger); color: var(--danger); }
+  .flash.warning { background: rgba(255,200,71,0.08); border-color: var(--warning); color: var(--warning); }
+  .flash.info    { background: rgba(0,200,255,0.08); border-color: var(--accent); color: var(--accent); }
+
+  .empty { text-align: center; padding: 48px; color: var(--muted); font-family: var(--mono); font-size: 0.8rem; }
+
+  @media (max-width: 900px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .sidebar { width: 200px; }
+    .main { margin-left: 200px; padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="icon">
+      <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+    </div>
+    <h2>Cyber<span>Track</span></h2>
+  </div>
+
+  <nav>
+    <div class="nav-section">
+      <div class="nav-label">Main</div>
+      <a href="/dashboard" class="nav-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </a>
+
+      {% if 'view_all' in permissions or 'view_limited' in permissions %}
+      <a href="/incidents" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Incidents
+      </a>
+      {% endif %}
+
+      {% if 'add_incident' in permissions %}
+      <a href="/incidents/add" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Report Incident
+      </a>
+      {% endif %}
+
+      {% if 'use_chatbot' in permissions %}
+      <a href="/chat" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        AI Assistant
+      </a>
+      {% endif %}
+    </div>
+
+    {% if 'view_reports' in permissions %}
+    <div class="nav-section">
+      <div class="nav-label">Analytics</div>
+      <a href="/reports" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Reports
+      </a>
+    </div>
+    {% endif %}
+
+    {% if 'manage_users' in permissions %}
+    <div class="nav-section">
+      <div class="nav-label">Admin</div>
+      <a href="/users" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Manage Users
+      </a>
+      <a href="/audit" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Audit Log
+      </a>
+    </div>
+    {% endif %}
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="user-card">
+      <div class="user-card-name">{{ session.full_name }}</div>
+      <div class="user-card-role">
+        <span class="role-dot dot-{{ session.role }}"></span>
+        {{ session.role | capitalize }}
+      </div>
+    </div>
+    <a href="/logout" class="btn-logout">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+      </svg>
+      Logout
+    </a>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Dashboard</h1>
+      <p class="page-subtitle">
+        Welcome back, {{ session.full_name }} &nbsp;·&nbsp;
+        <span style="color:var(--accent)">{{ session.role | capitalize }}</span> access
+      </p>
+    </div>
+    <div class="timestamp" id="clock"></div>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}{% for cat, msg in messages %}
+      <div class="flash {{ cat }}">{{ msg }}</div>
+    {% endfor %}{% endif %}
+  {% endwith %}
+
+  <!-- STATS -->
+  <div class="stats-grid">
+    <div class="stat-card stat-accent-total">
+      <div class="stat-label">Total Incidents</div>
+      <div class="stat-value total">{{ total }}</div>
+    </div>
+    <div class="stat-card stat-accent-open">
+      <div class="stat-label">Open</div>
+      <div class="stat-value open">{{ open_count }}</div>
+    </div>
+    {% if 'view_all' in permissions %}
+    <div class="stat-card stat-accent-critical">
+      <div class="stat-label">Critical</div>
+      <div class="stat-value critical">{{ critical_count }}</div>
+    </div>
+    {% endif %}
+    <div class="stat-card stat-accent-resolved">
+      <div class="stat-label">Resolved</div>
+      <div class="stat-value resolved">{{ resolved_count }}</div>
+    </div>
+  </div>
+
+  <!-- RECENT INCIDENTS -->
+  <div class="section">
+    <div class="section-header">
+      <h2 class="section-title">
+        {% if 'view_all' in permissions %}Recent Incidents{% else %}Your Recent Reports{% endif %}
+      </h2>
+      {% if 'add_incident' in permissions %}
+        <a href="/incidents/add" class="btn-add">+ Report Incident</a>
+      {% endif %}
+    </div>
+    <div class="table-wrap">
+      {% if recent %}
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Title</th>
+            <th>Type</th>
+            <th>Department</th>
+            <th>Severity</th>
+            <th>Status</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for inc in recent %}
+          <tr>
+            <td style="font-family:var(--mono);font-size:0.75rem;color:var(--muted)">
+              #{{ inc.incident_id if inc.incident_id is defined else '—' }}
+            </td>
+            <td style="font-weight:600;color:#fff">{{ inc.title }}</td>
+            <td style="color:var(--muted);font-size:0.8rem">{{ inc.type_name }}</td>
+            <td style="color:var(--muted);font-size:0.8rem">{{ inc.dept_name or '—' }}</td>
+            <td>
+              <span class="badge sev-{{ inc.severity | lower }}">{{ inc.severity }}</span>
+            </td>
+            <td>
+              {% set sc = {'Open':'st-open','In Progress':'st-progress','Resolved':'st-resolved','Closed':'st-closed'} %}
+              <span class="badge {{ sc.get(inc.status, '') }}">{{ inc.status }}</span>
+            </td>
+            <td style="font-family:var(--mono);font-size:0.72rem;color:var(--muted)">
+              {{ inc.incident_date.strftime('%d %b %Y') if inc.incident_date else '—' }}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+        <div class="empty">No incidents found. {% if 'add_incident' in permissions %}Start by reporting one.{% endif %}</div>
+      {% endif %}
+    </div>
+  </div>
+</main>
+
+<script>
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').innerHTML =
+    now.toLocaleDateString('en-IN', {weekday:'short', day:'2-digit', month:'short', year:'numeric'}) +
+    '<br>' + now.toLocaleTimeString('en-IN');
+}
+updateClock(); setInterval(updateClock, 1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberTrack — Manage Users</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{--bg:#050a0f;--surface:#0b1520;--surface2:#0f1e2e;--border:#1a2e42;--accent:#00c8ff;--accent2:#ff3c6e;--text:#c8dbe8;--muted:#4a6680;--success:#00e599;--warning:#ffc847;--danger:#ff3c6e;--mono:'Space Mono',monospace;--sans:'Syne',sans-serif}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;display:flex}
+  .sidebar{width:240px;min-height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:24px 16px;position:fixed;left:0;top:0;z-index:100}
+  .sidebar-logo{display:flex;align-items:center;gap:10px;padding:0 8px;margin-bottom:32px}
+  .sidebar-logo .icon{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),#0070ff);border-radius:8px;display:flex;align-items:center;justify-content:center}
+  .sidebar-logo .icon svg{width:18px;height:18px;fill:#050a0f}
+  .sidebar-logo h2{font-size:1.1rem;font-weight:800;color:#fff}.sidebar-logo h2 span{color:var(--accent)}
+  .nav-label{font-family:var(--mono);font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);padding:0 10px;margin-bottom:6px}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:.875rem;font-weight:600;transition:background .15s,color .15s;margin-bottom:2px}
+  .nav-item:hover{background:rgba(0,200,255,.08);color:var(--accent)}.nav-item.active{background:rgba(0,200,255,.12);color:var(--accent)}
+  .nav-item svg{width:16px;height:16px;flex-shrink:0}
+  .sidebar-bottom{margin-top:auto}
+  .user-card{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:12px}
+  .user-card-name{font-size:.85rem;font-weight:600;color:#fff}.user-card-role{font-family:var(--mono);font-size:.65rem;color:var(--muted);margin-top:2px}
+  .role-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}
+  .dot-admin{background:var(--warning)}.dot-staff{background:var(--accent)}.dot-analyst{background:var(--success)}.dot-guest{background:var(--muted)}
+  .btn-logout{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:9px;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--muted);font-family:var(--sans);font-size:.8rem;font-weight:600;cursor:pointer;text-decoration:none}
+  .btn-logout:hover{border-color:var(--accent2);color:var(--accent2)}
+  .main{margin-left:240px;flex:1;padding:32px 36px}
+  .page-header{margin-bottom:28px}
+  .page-title{font-size:1.7rem;font-weight:800;color:#fff}
+  .page-subtitle{color:var(--muted);font-size:.85rem;margin-top:4px}
+  .table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+  table{width:100%;border-collapse:collapse}
+  thead{background:var(--surface2)}
+  th{padding:12px 16px;text-align:left;font-family:var(--mono);font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border)}
+  td{padding:12px 16px;font-size:.85rem;border-bottom:1px solid rgba(26,46,66,.5)}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:rgba(0,200,255,.03)}
+  .badge{display:inline-block;padding:3px 8px;border-radius:5px;font-family:var(--mono);font-size:.62rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+  .badge-admin{background:rgba(255,200,71,.15);color:var(--warning);border:1px solid rgba(255,200,71,.3)}
+  .badge-staff{background:rgba(0,200,255,.1);color:var(--accent);border:1px solid rgba(0,200,255,.25)}
+  .badge-analyst{background:rgba(0,229,153,.1);color:var(--success);border:1px solid rgba(0,229,153,.25)}
+  .badge-guest{background:rgba(74,102,128,.2);color:var(--muted);border:1px solid rgba(74,102,128,.3)}
+  .active-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+  .dot-active{background:var(--success);box-shadow:0 0 6px var(--success)}
+  .dot-inactive{background:var(--muted)}
+  select{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:5px 8px;color:var(--text);font-family:var(--mono);font-size:.7rem;outline:none;cursor:pointer}
+  select:focus{border-color:var(--accent)}
+  .btn-sm{padding:5px 12px;border-radius:6px;font-family:var(--sans);font-size:.75rem;font-weight:600;cursor:pointer;border:none}
+  .btn-save{background:var(--accent);color:#050a0f}
+  .btn-toggle-on{background:rgba(255,60,110,.1);border:1px solid rgba(255,60,110,.3);color:var(--danger)}
+  .btn-toggle-off{background:rgba(0,229,153,.1);border:1px solid rgba(0,229,153,.3);color:var(--success)}
+  .flash{padding:11px 16px;border-radius:8px;font-family:var(--mono);font-size:.75rem;margin-bottom:20px;border-left:3px solid}
+  .flash.success{background:rgba(0,229,153,.08);border-color:var(--success);color:var(--success)}
+  .flash.danger{background:rgba(255,60,110,.08);border-color:var(--danger);color:var(--danger)}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo"><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg></div><h2>Cyber<span>Track</span></h2></div>
+  <nav>
+    <div class="nav-label">Main</div>
+    <a href="/dashboard" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</a>
+    <a href="/incidents" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Incidents</a>
+    <a href="/chat" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>AI Assistant</a>
+    <div class="nav-label" style="margin-top:12px">Admin</div>
+    <a href="/users" class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Manage Users</a>
+    <a href="/audit" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Audit Log</a>
+    <a href="/reports" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Reports</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="user-card"><div class="user-card-name">{{ session.full_name }}</div><div class="user-card-role"><span class="role-dot dot-{{ session.role }}"></span>{{ session.role|capitalize }}</div></div>
+    <a href="/logout" class="btn-logout">Logout</a>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="page-header">
+    <h1 class="page-title">Manage Users</h1>
+    <p class="page-subtitle">Update roles and manage system access for all users</p>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}{% for cat,msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}{% endif %}
+  {% endwith %}
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>User</th><th>Email</th><th>Department</th><th>Role</th><th>Status</th><th>Last Login</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+      {% for u in users %}
+      <tr>
+        <td>
+          <div style="font-weight:600;color:#fff">{{ u.full_name }}</div>
+          <div style="font-family:var(--mono);font-size:.7rem;color:var(--muted)">@{{ u.username }}</div>
+        </td>
+        <td style="font-size:.8rem;color:var(--muted)">{{ u.email }}</td>
+        <td style="font-size:.8rem;color:var(--muted)">{{ u.dept_name or '—' }}</td>
+        <td><span class="badge badge-{{ u.role_name }}">{{ u.role_name }}</span></td>
+        <td>
+          <span class="active-dot {{ 'dot-active' if u.is_active else 'dot-inactive' }}"></span>
+          <span style="font-size:.8rem">{{ 'Active' if u.is_active else 'Inactive' }}</span>
+        </td>
+        <td style="font-family:var(--mono);font-size:.7rem;color:var(--muted)">
+          {{ u.last_login.strftime('%d %b %Y %H:%M') if u.last_login else 'Never' }}
+        </td>
+        <td>
+          <div style="display:flex;gap:8px;align-items:center">
+            <form method="POST" action="/users/{{ u.user_id }}/role" style="display:flex;gap:6px;align-items:center">
+              <select name="role_id">
+                {% for r in roles %}
+                  <option value="{{ r.role_id }}" {% if r.role_name==u.role_name %}selected{% endif %}>{{ r.role_name }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn-sm btn-save">Save</button>
+            </form>
+            {% if u.user_id != session.user_id %}
+            <form method="POST" action="/users/{{ u.user_id }}/toggle">
+              <button type="submit" class="btn-sm {{ 'btn-toggle-on' if u.is_active else 'btn-toggle-off' }}">
+                {{ 'Deactivate' if u.is_active else 'Activate' }}
+              </button>
+            </form>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

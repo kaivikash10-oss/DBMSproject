@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CyberTrack — Error {{ code }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; background: #050a0f; color: #c8dbe8;
+    font-family: 'Syne', sans-serif;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .box { text-align: center; }
+  .code {
+    font-size: 6rem; font-weight: 800; line-height: 1;
+    color: {% if code == 404 %}#00c8ff{% elif code == 403 %}#ffc847{% else %}#ff3c6e{% endif %};
+  }
+  h2 { font-size: 1.4rem; margin: 16px 0 10px; color: #fff; }
+  p  { font-family: 'Space Mono', monospace; font-size: 0.8rem; color: #4a6680; }
+  a  {
+    display: inline-block; margin-top: 28px; padding: 10px 24px;
+    background: #00c8ff; color: #050a0f; border-radius: 8px;
+    font-weight: 800; text-decoration: none; font-size: 0.9rem;
+  }
+  a:hover { opacity: 0.85; }
+</style>
+</head>
+<body>
+  <div class="box">
+    <div class="code">{{ code }}</div>
+    <h2>{{ message }}</h2>
+    <p>CyberTrack — University Incident Management System</p>
+    <a href="/dashboard">← Back to Dashboard</a>
+  </div>
+</body>
+</html>

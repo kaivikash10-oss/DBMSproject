@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberTrack — Incident #{{ inc.incident_id }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{--bg:#050a0f;--surface:#0b1520;--surface2:#0f1e2e;--border:#1a2e42;--accent:#00c8ff;--accent2:#ff3c6e;--text:#c8dbe8;--muted:#4a6680;--success:#00e599;--warning:#ffc847;--danger:#ff3c6e;--mono:'Space Mono',monospace;--sans:'Syne',sans-serif}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;display:flex}
+  .sidebar{width:240px;min-height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:24px 16px;position:fixed;left:0;top:0;z-index:100}
+  .sidebar-logo{display:flex;align-items:center;gap:10px;padding:0 8px;margin-bottom:32px}
+  .sidebar-logo .icon{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),#0070ff);border-radius:8px;display:flex;align-items:center;justify-content:center}
+  .sidebar-logo .icon svg{width:18px;height:18px;fill:#050a0f}
+  .sidebar-logo h2{font-size:1.1rem;font-weight:800;color:#fff}.sidebar-logo h2 span{color:var(--accent)}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:.875rem;font-weight:600;transition:background .15s,color .15s;margin-bottom:2px}
+  .nav-item:hover{background:rgba(0,200,255,.08);color:var(--accent)}.nav-item.active{background:rgba(0,200,255,.12);color:var(--accent)}
+  .nav-item svg{width:16px;height:16px;flex-shrink:0}
+  .sidebar-bottom{margin-top:auto}
+  .user-card{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:12px}
+  .user-card-name{font-size:.85rem;font-weight:600;color:#fff}.user-card-role{font-family:var(--mono);font-size:.65rem;color:var(--muted);margin-top:2px}
+  .role-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}
+  .dot-admin{background:var(--warning)}.dot-staff{background:var(--accent)}.dot-analyst{background:var(--success)}.dot-guest{background:var(--muted)}
+  .btn-logout{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:9px;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--muted);font-family:var(--sans);font-size:.8rem;font-weight:600;cursor:pointer;text-decoration:none;transition:border-color .2s,color .2s}
+  .btn-logout:hover{border-color:var(--accent2);color:var(--accent2)}
+  .main{margin-left:240px;flex:1;padding:32px 36px}
+  .back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;font-size:.8rem;font-family:var(--mono);margin-bottom:20px;transition:color .2s}
+  .back:hover{color:var(--accent)}
+  .inc-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;gap:20px}
+  .inc-title{font-size:1.5rem;font-weight:800;color:#fff}
+  .inc-meta{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+  .badge{display:inline-block;padding:3px 8px;border-radius:5px;font-family:var(--mono);font-size:.62rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+  .sev-critical{background:rgba(255,60,110,.15);color:var(--danger);border:1px solid rgba(255,60,110,.3)}
+  .sev-high{background:rgba(255,200,71,.12);color:var(--warning);border:1px solid rgba(255,200,71,.25)}
+  .sev-medium{background:rgba(0,200,255,.1);color:var(--accent);border:1px solid rgba(0,200,255,.2)}
+  .sev-low{background:rgba(0,229,153,.1);color:var(--success);border:1px solid rgba(0,229,153,.2)}
+  .st-open{background:rgba(255,200,71,.12);color:var(--warning);border:1px solid rgba(255,200,71,.25)}
+  .st-progress{background:rgba(0,200,255,.1);color:var(--accent);border:1px solid rgba(0,200,255,.2)}
+  .st-resolved{background:rgba(0,229,153,.1);color:var(--success);border:1px solid rgba(0,229,153,.2)}
+  .st-closed{background:rgba(74,102,128,.2);color:var(--muted);border:1px solid rgba(74,102,128,.3)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px}
+  .card-title{font-family:var(--mono);font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+  .field{margin-bottom:12px}
+  .field-label{font-family:var(--mono);font-size:.62rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:3px}
+  .field-value{font-size:.875rem;color:var(--text)}
+  .desc-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px;margin-bottom:20px}
+  .desc-text{font-size:.875rem;line-height:1.7;color:var(--text)}
+  /* Status update form */
+  .update-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px;margin-bottom:20px}
+  .update-form{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  select,input,textarea{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:var(--sans);font-size:.85rem;outline:none;transition:border-color .2s}
+  select:focus,input:focus,textarea:focus{border-color:var(--accent)}
+  .btn-update{padding:9px 18px;background:var(--accent);border:none;border-radius:8px;color:#050a0f;font-family:var(--sans);font-size:.85rem;font-weight:700;cursor:pointer}
+  .btn-delete{padding:9px 16px;background:rgba(255,60,110,.1);border:1px solid rgba(255,60,110,.3);border-radius:8px;color:var(--danger);font-family:var(--sans);font-size:.85rem;font-weight:600;cursor:pointer}
+  /* Comments */
+  .comments-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px}
+  .comment{padding:12px 0;border-bottom:1px solid rgba(26,46,66,.5)}
+  .comment:last-of-type{border-bottom:none}
+  .comment-author{font-size:.8rem;font-weight:600;color:#fff}
+  .comment-time{font-family:var(--mono);font-size:.62rem;color:var(--muted);margin-left:8px}
+  .comment-text{font-size:.85rem;color:var(--text);margin-top:6px;line-height:1.6}
+  .comment-form{display:flex;gap:10px;margin-top:16px}
+  .comment-form input{flex:1}
+  .btn-comment{padding:9px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--sans);font-size:.85rem;font-weight:600;cursor:pointer;white-space:nowrap}
+  .btn-comment:hover{border-color:var(--accent);color:var(--accent)}
+  .flash{padding:11px 16px;border-radius:8px;font-family:var(--mono);font-size:.75rem;margin-bottom:20px;border-left:3px solid}
+  .flash.success{background:rgba(0,229,153,.08);border-color:var(--success);color:var(--success)}
+  .flash.danger{background:rgba(255,60,110,.08);border-color:var(--danger);color:var(--danger)}
+  .flash.info{background:rgba(0,200,255,.08);border-color:var(--accent);color:var(--accent)}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo"><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg></div><h2>Cyber<span>Track</span></h2></div>
+  <nav>
+    <a href="/dashboard" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</a>
+    {% if 'view_all' in permissions %}<a href="/incidents" class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Incidents</a>{% endif %}
+    {% if 'add_incident' in permissions %}<a href="/incidents/add" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>Report Incident</a>{% endif %}
+    {% if 'use_chatbot' in permissions %}<a href="/chat" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>AI Assistant</a>{% endif %}
+    {% if 'manage_users' in permissions %}<a href="/users" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Manage Users</a>{% endif %}
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="user-card"><div class="user-card-name">{{ session.full_name }}</div><div class="user-card-role"><span class="role-dot dot-{{ session.role }}"></span>{{ session.role|capitalize }}</div></div>
+    <a href="/logout" class="btn-logout">Logout</a>
+  </div>
+</aside>
+
+<main class="main">
+  <a href="/incidents" class="back">← Back to Incidents</a>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}{% for cat,msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}{% endif %}
+  {% endwith %}
+
+  <div class="inc-header">
+    <div>
+      <div class="inc-title">{{ inc.title }}</div>
+      <div class="inc-meta">
+        {% set sc={'Open':'st-open','In Progress':'st-progress','Resolved':'st-resolved','Closed':'st-closed'} %}
+        <span class="badge {{ sc.get(inc.status,'') }}">{{ inc.status }}</span>
+        <span class="badge sev-{{ inc.severity|lower }}">{{ inc.severity }}</span>
+        <span class="badge" style="background:rgba(74,102,128,.2);color:var(--muted);border:1px solid rgba(74,102,128,.3)">#{{ inc.incident_id }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="desc-card">
+    <div class="card-title">Description</div>
+    <p class="desc-text">{{ inc.description }}</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Incident Details</div>
+      <div class="field"><div class="field-label">Type</div><div class="field-value">{{ inc.incident_type }}</div></div>
+      <div class="field"><div class="field-label">Department</div><div class="field-value">{{ inc.affected_department or '—' }}</div></div>
+      <div class="field"><div class="field-label">Incident Date</div><div class="field-value" style="font-family:var(--mono);font-size:.8rem">{{ inc.incident_date }}</div></div>
+      <div class="field"><div class="field-label">Reported Date</div><div class="field-value" style="font-family:var(--mono);font-size:.8rem">{{ inc.reported_date }}</div></div>
+      {% if inc.resolved_date %}<div class="field"><div class="field-label">Resolved Date</div><div class="field-value" style="font-family:var(--mono);font-size:.8rem">{{ inc.resolved_date }}</div></div>{% endif %}
+    </div>
+    <div class="card">
+      <div class="card-title">People & Systems</div>
+      <div class="field"><div class="field-label">Reported By</div><div class="field-value">{{ inc.reported_by }}</div></div>
+      <div class="field"><div class="field-label">Assigned To</div><div class="field-value">{{ inc.assigned_to or 'Unassigned' }}</div></div>
+      <div class="field"><div class="field-label">IP Address</div><div class="field-value" style="font-family:var(--mono);font-size:.8rem">{{ inc.ip_address or '—' }}</div></div>
+      <div class="field"><div class="field-label">Affected Systems</div><div class="field-value">{{ inc.affected_systems or '—' }}</div></div>
+    </div>
+  </div>
+
+  {% if inc.resolution_notes %}
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-title">Resolution Notes</div>
+    <p style="font-size:.875rem;line-height:1.7;color:var(--text)">{{ inc.resolution_notes }}</p>
+  </div>
+  {% endif %}
+
+  {% if 'view_all' in permissions %}
+  <div class="update-card">
+    <div class="card-title">Update Status</div>
+    <form method="POST" action="/incidents/{{ inc.incident_id }}/status">
+      <div class="update-form">
+        <select name="status">
+          {% for s in ['Open','In Progress','Resolved','Closed'] %}
+            <option value="{{ s }}" {% if inc.status==s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+        <input type="text" name="resolution_notes" placeholder="Resolution notes (optional)" style="flex:1;min-width:200px">
+        <button type="submit" class="btn-update">Update</button>
+      </div>
+    </form>
+  </div>
+  {% endif %}
+
+  {% if 'delete_incident' in permissions %}
+  <form method="POST" action="/incidents/{{ inc.incident_id }}/delete" style="margin-bottom:20px" onsubmit="return confirm('Delete this incident permanently?')">
+    <button type="submit" class="btn-delete">🗑 Delete Incident</button>
+  </form>
+  {% endif %}
+
+  <div class="comments-card">
+    <div class="card-title">Comments ({{ comments|length }})</div>
+    {% for c in comments %}
+    <div class="comment">
+      <span class="comment-author">{{ c.full_name }}</span>
+      <span class="comment-time">{{ c.created_at }}</span>
+      <div class="comment-text">{{ c.comment }}</div>
+    </div>
+    {% else %}
+    <p style="color:var(--muted);font-size:.8rem;font-family:var(--mono)">No comments yet.</p>
+    {% endfor %}
+    <form method="POST" action="/incidents/{{ inc.incident_id }}/comment">
+      <div class="comment-form">
+        <input type="text" name="comment" placeholder="Add a comment..." required>
+        <button type="submit" class="btn-comment">Post</button>
+      </div>
+    </form>
+  </div>
+</main>
+</body>
+</html>
